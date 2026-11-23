@@ -5,7 +5,7 @@ PR 执行 npm ci、测试、生产构建；main 推送或手动运行在检查�
 在 GitHub 仓库 Settings → Environments 创建 production：
 - Secrets DEPLOY_SSH_KEY：专用部署用户的 SSH 私钥。
 - Secrets DEPLOY_KNOWN_HOSTS：经过服务器控制台核对指纹的 SSH 主机公钥记录（非默认端口使用 [IP]:端口）。
-- Variables DEPLOY_USER：具备 /www/wwwroot/web 写权限的 SSH 用户。
+- Variables DEPLOY_USER：默认 root，可覆盖为具备 /www/wwwroot/web 写权限的 SSH 用户。
 - Variables DEPLOY_PORT：SSH 端口，默认 22，宝塔的 8888 是面板端口。
 - Variables DEPLOY_HOST：默认 124.222.78.245。
 

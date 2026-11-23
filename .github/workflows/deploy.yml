@@ -50,7 +50,7 @@ jobs:
         env:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST || '124.222.78.245' }}
           DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
-          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER || 'root' }}
         run: |
           test -n "$DEPLOY_USER"
           # Upload assets first, preserve older hashed assets for open browser sessions.
