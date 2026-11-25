@@ -39,21 +39,31 @@ jobs:
           path: dist
       - name: Configure SSH
         env:
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
+          set -euo pipefail
+          : "${SSH_KEY:?Missing production secret SSH_PRIVATE_KEY}"
+          : "${KNOWN_HOSTS:?Missing production secret SSH_KNOWN_HOSTS}"
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/*
       - name: Publish frontend
         env:
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST || '124.222.78.245' }}
-          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
-          DEPLOY_USER: ${{ vars.DEPLOY_USER || 'root' }}
+          DEPLOY_HOST: ${{ secrets.SSH_HOST }}
+          DEPLOY_PORT: ${{ secrets.SSH_PORT }}
+          DEPLOY_USER: ${{ secrets.SSH_USER }}
         run: |
-          test -n "$DEPLOY_USER"
+          set -euo pipefail
+          : "${DEPLOY_HOST:?Missing production secret SSH_HOST}"
+          : "${DEPLOY_PORT:?Missing production secret SSH_PORT}"
+          : "${DEPLOY_USER:?Missing production secret SSH_USER}"
+          ssh -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" 'mkdir -p /www/wwwroot/web && command -v rsync'
           # Upload assets first, preserve older hashed assets for open browser sessions.
           rsync -az -e "ssh -p $DEPLOY_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes" --exclude=index.html dist/ "$DEPLOY_USER@$DEPLOY_HOST:/www/wwwroot/web/"
           scp -P "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes dist/index.html "$DEPLOY_USER@$DEPLOY_HOST:/www/wwwroot/web/index.html.next"
           ssh -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" 'mv /www/wwwroot/web/index.html.next /www/wwwroot/web/index.html'
+      - name: Remove SSH credentials
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
