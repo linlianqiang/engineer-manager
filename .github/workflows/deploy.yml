@@ -23,6 +23,7 @@ jobs:
       - run: npm run build
         env:
           VITE_AUTH_MODE: api
+          VITE_API_BASE_URL: http://124.222.78.245:8080
       - uses: actions/upload-artifact@v4
         with:
           name: frontend
