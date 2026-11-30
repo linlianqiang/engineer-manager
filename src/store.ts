@@ -8,7 +8,7 @@ export type Receipt={id:number;bill:number;amount:number;date:string;method:stri
 export type Role={id:number;name:string;note:string;permissions:string[]};
 export type Account={id:number;login:string;name:string;role:number;enabled:boolean};
 export type Personnel={id:number;name:string;role:string;phone:string;joined:string;education:string};
-export type State={projectTotal?:number;billTotal?:number;permissionCatalog?:string[];auditLogs?:AuditRecord[];personnel:Personnel[];projects:Project[];bills:Bill[];receipts:Receipt[];masters:Record<string,string[]>;roles:Role[];accounts:Account[]};
+export type State={projectSummary?:{projectCount:number;contractAmount:number;expiringThisMonth:number};projectTotal?:number;billTotal?:number;permissionCatalog?:string[];auditLogs?:AuditRecord[];personnel:Personnel[];projects:Project[];bills:Bill[];receipts:Receipt[];masters:Record<string,string[]>;roles:Role[];accounts:Account[]};
 export const permissionGroups:Record<string,string[]>={'ledger':['view','edit','receipt','export'],'projects':['view','edit'],'personnel':['view','edit'],'base':['view','edit'],'access':['view','edit']};
 export const allPermissions=Object.entries(permissionGroups).flatMap(([k,vs])=>vs.map(v=>`${k}.${v}`));
 function read<T>(key:string,fallback:T):T{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}

@@ -1,0 +1,20 @@
+import {build} from 'esbuild';
+import {writeFile,unlink} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+import ExcelJS from 'exceljs';
+const output=await build({entryPoints:['src/project-export.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['exceljs']});
+const generated=new URL('./.project-export-test.cjs',import.meta.url);
+await writeFile(generated,output.outputFiles[0].text);
+let projectWorkbook;try{({projectWorkbook}=createRequire(import.meta.url)(generated.pathname))}finally{await unlink(generated)}
+const bytes=await projectWorkbook([{id:9,name:'=1+1',contractAmount:1234.5,note:'备注'},{id:10,name:'项目二',contractAmount:0}],['name','contractAmount']);
+const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(bytes);
+const sheet=workbook.getWorksheet('项目管理');
+assert.equal(sheet.rowCount,3);assert.equal(sheet.columnCount,3);
+assert.equal(sheet.getCell('B2').value,'=1+1');
+assert.equal(sheet.getCell('B2').type,ExcelJS.ValueType.String);
+assert.equal(sheet.getCell('C2').value,1234.5);
+assert.equal(sheet.getCell('C2').numFmt,'#,##0.00');
+assert.equal(sheet.getCell('C3').value,0);
+assert.equal(sheet.getCell('A3').value,2);
+console.log('PASS: project export selected fields, all rows, numeric values and safe text');

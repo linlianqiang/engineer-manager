@@ -48,3 +48,5 @@
 .bill-payment .ant-space-item{min-width:0;max-width:100%}
 .bill-payment-method{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-inline-end:0}
 .ledger-table .ant-table-cell-fix-right{white-space:nowrap}
+
+.project-text-edit{display:block;width:100%;text-align:left;color:inherit;font:inherit}.project-text-edit:not(:disabled):hover{color:#315fe9}
