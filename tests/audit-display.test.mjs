@@ -1,0 +1,12 @@
+import {build} from 'esbuild';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const output=await build({entryPoints:['src/audit-display.ts'],bundle:true,write:false,format:'cjs',platform:'node'});
+const context={module:{exports:{}}};vm.runInNewContext(output.outputFiles[0].text,context);
+const {auditRecordTitle,auditChangeText}=context.module.exports;
+assert.equal(auditRecordTitle('示例项目 (/api/bills)'),'示例项目');
+assert.equal(auditRecordTitle('示例项目（项目 #18）'),'示例项目');
+const text=auditChangeText('projectId: 未填写 → 182\nid: 未填写 → 5109\nname: 未填写 → 示例项目\namount: 未填写 → 2E+3\nbad: 未填写 → false\nnet: 未填写 → 未填写','ledger');
+assert.equal(text,'项目名称：未填写 → 示例项目\n金额：未填写 → 2,000.00\n烂账：未填写 → 否');
+assert.equal(auditChangeText('note: 旧 → 新\npaymentNote: 未填写 → 每月付款','projects'),'续约情况备注：旧 → 新\n付款信息备注：未填写 → 每月付款');
+console.log('PASS: Chinese audit labels, hidden identifiers, title cleanup, amounts and booleans');

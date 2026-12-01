@@ -1,0 +1,20 @@
+import {build} from 'esbuild';
+import {writeFile,unlink} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+import React from 'react';
+import {renderToString} from 'react-dom/server';
+import {MemoryRouter} from 'react-router-dom';
+let session;
+globalThis.sessionStorage={getItem:()=>JSON.stringify(session)};
+const built=await build({entryPoints:['src/auth.tsx'],bundle:true,write:false,format:'cjs',platform:'node',jsx:'automatic',external:['react','react-dom','react-router-dom','antd'],define:{'import.meta.env':'{"VITE_AUTH_MODE":"api"}'},plugins:[{name:'api-stub',setup(b){b.onResolve({filter:/^\.\/api$/},()=>({path:'api',namespace:'stub'}));b.onLoad({filter:/.*/,namespace:'stub'},()=>({contents:'export const clearReferenceCache=()=>{};export const warmReferenceCache=async()=>{};'}))}}]});
+const file=new URL('./.route-auth-test.cjs',import.meta.url);await writeFile(file,built.outputFiles[0].text);
+let RequireAuth;try{({RequireAuth}=createRequire(import.meta.url)(file.pathname))}finally{await unlink(file)}
+let mounts=0;const Protected=()=>{mounts++;return React.createElement('div',null,'protected-content')};
+const render=permission=>renderToString(React.createElement(MemoryRouter,{initialEntries:['/base']},React.createElement(RequireAuth,{permission},React.createElement(Protected))));
+session={accessToken:'test',expiresAt:Date.now()+60000,permissions:['projects.view']};
+for(const permission of ['base.view','personnel.view','access.view']){assert.ok(!render(permission).includes('protected-content'))}assert.equal(mounts,0);
+assert.ok(render('projects.view').includes('protected-content'));assert.equal(mounts,1);
+session={...session,permissions:[]};assert.ok(render('base.view').includes('暂无页面访问权限'));assert.equal(mounts,1);
+session=null;assert.ok(!render('base.view').includes('protected-content'));assert.equal(mounts,1);
+console.log('PASS: denied routes never mount protected content; allowed, no permissions and unauthenticated states');

@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs';
 import type {Project} from './store';
-export const projectExportFields=[['项目名称','name'],['合同编号','contractNo'],['负责人','owner'],['物业名称','property'],['所属区域','region'],['项目负责人及联系方式','contact'],['面积（㎡）','area'],['合同额（元）','contractAmount'],['结算方式','settlement'],['合同开始日期','contractStart'],['合同截止日期','contractEnd'],['备注','note']] as const;
+export const projectExportFields=[['项目名称','name'],['项目编号','contractNo'],['负责人','owner'],['物业名称','property'],['所属区域','region'],['项目负责人及联系方式','contact'],['面积（㎡）','area'],['合同额（元）','contractAmount'],['付款方式','settlement'],['合同开始日期','contractStart'],['合同截止日期','contractEnd'],['付款信息备注','paymentNote'],['续约情况备注','note']] as const;
 export async function projectWorkbook(rows:Project[],selected:string[]){
  const workbook=new ExcelJS.Workbook(),sheet=workbook.addWorksheet('项目管理',{views:[{state:'frozen',ySplit:1}]});
  const fields=projectExportFields.filter(([,key])=>selected.includes(key));

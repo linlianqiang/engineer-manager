@@ -2,7 +2,7 @@ import { configureStore, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type {AuditRecord} from './audit';
 import {apiMode} from './auth';
 import { source } from './seed';
-export type Project={id:number;name:string;company:string;property:string;owner:string;note:string;draft?:boolean;contractUploaded?:boolean;category?:string;contractNo?:string;region?:string;contact?:string;area?:number;contractAmount?:number;settlement?:string;contractStart?:string;contractEnd?:string;posted?:boolean;contractFiles?:{name:string;url:string}[]};
+export type Project={id:number;name:string;company:string;property:string;owner:string;note:string;paymentNote?:string;draft?:boolean;contractUploaded?:boolean;category?:string;contractNo?:string;region?:string;contact?:string;area?:number;contractAmount?:number;settlement?:string;contractStart?:string;contractEnd?:string;posted?:boolean;contractFiles?:{name:string;url:string}[]};
 export type Bill=Project & {projectId:number|null;amount:number;quarter:string;start:string;end:string;status:string;invoice:string;bad:boolean;net:number|null;method:string;account:string;follow:string};
 export type Receipt={id:number;bill:number;amount:number;date:string;method:string;reference:string;note:string};
 export type Role={id:number;name:string;note:string;permissions:string[]};

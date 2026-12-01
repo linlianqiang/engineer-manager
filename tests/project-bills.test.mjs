@@ -11,7 +11,7 @@ const project={id:10,name:'测试',contractStart:'2024-01-31',contractEnd:'2025-
 for(const [method,n] of [['月付',1],['季度付款',3],['半年先付',6],['半年后付',6],['一年先付',12],['年度付款',12]])assert.equal(settlementMonths(method),n);
 assert.equal(settlementMonths('其他'),undefined);
 for(const months of [1,3,6,12]){
- const rows=generateProjectBills(project,months);
+ const rows=generateProjectBills({...project,settlement:'季度付款'},months);
  assert.equal(rows.length,12/months);
  assert.equal(rows[0].start,project.contractStart);
  assert.equal(rows.at(-1).end,project.contractEnd);

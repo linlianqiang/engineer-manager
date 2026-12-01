@@ -34,7 +34,7 @@ async function loadPageState(page:string,projectQuery:string,billQuery:string):P
  needs('access')&&can('access.view')?request('/api/roles/permissions').then(v=>s.permissionCatalog=v):null,
  needs('access')&&can('access.view')?request('/api/accounts').then(v=>s.accounts=v):null,
  needs('access')&&can('access.view')?request('/api/roles').then(v=>s.roles=v):null
-]);s.masters.owner=[...new Set([...s.personnel.map(p=>p.name)].filter(Boolean))];s.auditLogs=local('audit');return s}
+]);s.masters.owner=[...new Set([...s.personnel.map(p=>p.name)].filter(Boolean))];return s}
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 export async function persist(before:State,after:State){
  // Pick the primary resource; linked text changes are performed transactionally by the backend.
@@ -50,6 +50,12 @@ export async function persist(before:State,after:State){
    localStorage.setItem(localKey('drafts'),JSON.stringify(after.projects.filter(p=>p.draft)));return;
   }
   if(!b){await request(`/api/${key}/${id}`,'DELETE');if(key==='personnel')clearReferenceCache();return}
+  if(key==='bills'&&a&&b){
+   const changed=Object.keys(b).filter(field=>!same(b[field],a[field]));
+   if(changed.length===1&&changed[0]==='follow'){
+    await request('/api/bills/'+id+'/follow','PATCH',{follow:b.follow||null});return;
+   }
+  }
   const original=a?await request(`/api/${key}/${id}`):{};
   await request(`/api/${key}${a?'/'+id:''}`,a?'PUT':'POST',clean({...original,...(a?Object.fromEntries(Object.entries(b).filter(([k,v])=>!same(v,a[k]))):b)},key));if(key==='personnel')clearReferenceCache();return;
  }

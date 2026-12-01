@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "build:preview": "tsc -b && node scripts/build-preview.mjs",
-    "test": "node tests/api.test.mjs && node tests/ledger-export.test.mjs && node tests/project-export.test.mjs && node tests/project-bills.test.mjs"
+    "test": "node tests/api.test.mjs && node tests/ledger-export.test.mjs && node tests/project-export.test.mjs && node tests/project-bills.test.mjs && node tests/route-auth.test.mjs && node tests/audit-display.test.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.0.0",

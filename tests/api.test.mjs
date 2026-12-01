@@ -52,3 +52,29 @@ calls=[];await loadState('ledger',undefined,'page=3&size=20&tab=all');
 assert.deepEqual(calls.map(c=>c.path),['/api/bills?page=3&size=20&tab=all']);
 calls=[];await loadState('projects');assert.equal(calls.length,1);assert.ok(calls[0].path.startsWith('/api/projects/page?'));
 console.log('PASS: cached references, one list request per query, no project prefetch on ledger');
+
+// Editing either note must retain the other note from fresh project details.
+const noteProject={id:88,name:'备注项目',note:'历史续约备注',paymentNote:'付款备注',contractEnd:'2026-12-31'};
+for(const [field,value,other] of [['paymentNote','更新付款备注','note'],['note','','paymentNote']]){
+ calls=[];handler=(p,o)=>response(o.method==='GET'?{...noteProject,[other]:'服务端最新备注',contact:'保留联系人'}:{});
+ await persist({...empty,projects:[noteProject]},{...empty,projects:[{...noteProject,[field]:value}]});
+ assert.equal(calls[0].method,'GET');assert.equal(calls[0].path,'/api/projects/88');
+ const saved=JSON.parse(calls[1].body);assert.equal(calls[1].method,'PUT');assert.equal(saved[field],value);assert.equal(saved[other],'服务端最新备注');assert.equal(saved.contact,'保留联系人');
+}
+calls=[];handler=()=>response({id:89});await persist(empty,{...empty,projects:[noteProject]});
+assert.equal(JSON.parse(calls[0].body).paymentNote,'付款备注');assert.equal(JSON.parse(calls[0].body).note,'历史续约备注');
+calls=[];handler=()=>response({items:[],total:0});
+await loadState('projects','page=1&size=20&renewalStart=2026-12-01&renewalEnd=2026-12-31');
+assert.ok(calls.some(c=>c.path==='/api/projects/page?page=1&size=20&renewalStart=2026-12-01&renewalEnd=2026-12-31'));
+calls=[];await loadState('projects','page=1&size=20');assert.ok(calls.every(c=>!c.path.includes('renewalStart')&&!c.path.includes('renewalEnd')));
+console.log('PASS: independent project notes, fresh detail merge, renewal date query and cleared query');
+
+for(const follow of ['2026-12-01','']){
+ calls=[];handler=()=>response({follow:follow||null});
+ const row={id:71,name:'跟进测试',follow:'2026-11-01',net:500,amount:1000,note:'保留备注'};
+ await persist({...empty,bills:[row]},{...empty,bills:[{...row,follow}]});
+ assert.equal(calls.length,1);assert.equal(calls[0].path,'/api/bills/71/follow');assert.equal(calls[0].method,'PATCH');assert.deepEqual(JSON.parse(calls[0].body),{follow:follow||null});
+}
+calls=[];handler=()=>({ok:false,status:403,json:async()=>({message:'无编辑权限'})});
+await assert.rejects(persist({...empty,bills:[{id:71,follow:''}]},{...empty,bills:[{id:71,follow:'2026-12-01'}]}),/无编辑权限/);
+console.log('PASS: follow-only PATCH, null clearing, no unrelated fields, permission error');
