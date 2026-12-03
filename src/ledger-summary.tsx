@@ -5,7 +5,7 @@ import {can,request} from './api';
 import {apiMode} from './auth';
 import type {Bill,Project} from './store';
 type Totals={contractAmount?:number;unpaid?:number;due?:number;bad?:number};
-export function LedgerSummary({projects,bills}:{projects:Project[];bills:Bill[]}){
+export function LedgerSummary({projects,bills,revision}:{projects:Project[];bills:Bill[];revision:number}){
  const canProjects=can('projects.view'),canAllBills=can('ledger.view')&&can('ledger.tab.all');
  const [totals,setTotals]=useState<Totals>({}),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{
@@ -21,7 +21,7 @@ export function LedgerSummary({projects,bills}:{projects:Project[];bills:Bill[]}
    setFailed((canProjects&&!projectSummary)||(canAllBills&&!billSummary));
   });
   return()=>{active=false};
- },[projects,bills,retry,canProjects,canAllBills]);
+ },[revision,retry,canProjects,canAllBills]);
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
  const sum=(rows:Bill[])=>rows.reduce((n,b)=>n+Math.round((b.amount||0)*100),0)/100;
  const values:Totals=apiMode?totals:{

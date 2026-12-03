@@ -1,6 +1,6 @@
 import {apiFetch,apiMode,getSession} from './auth';
 import type {State} from './store';
-export async function request<T=any>(path:string,method='GET',body?:unknown):Promise<T>{const response=await apiFetch(path,{method,...(body===undefined?{}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});let result;try{result=await response.json()}catch{throw new Error(`请求失败（HTTP ${response.status}）`)}if(!response.ok||result.code!==200)throw new Error(result.message||`请求失败（${response.status}）`);return result.data}
+export async function request<T=any>(path:string,method='GET',body?:unknown,signal?:AbortSignal):Promise<T>{const response=await apiFetch(path,{method,signal,...(body===undefined?{}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});let result;try{result=await response.json()}catch{throw new Error(`请求失败（HTTP ${response.status}）`)}if(!response.ok||result.code!==200)throw new Error(result.message||`请求失败（${response.status}）`);return result.data}
 const referenceCache=new Map<string,Promise<any>>();
 export function clearReferenceCache(){referenceCache.clear();try{sessionStorage.removeItem('gangan-reference-cache')}catch{}}
 async function reference(path:string){
